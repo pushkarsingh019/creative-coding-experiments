@@ -61,3 +61,7 @@ a {
     color: darkblue;
     text-decoration: none;
 }
+
+#drawing-board {
+    touch-action: none;
+}

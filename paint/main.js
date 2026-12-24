@@ -11,7 +11,6 @@ canvas.height = window.innerHeight - canvasOffSetY;
 
 let isPainting = false;
 let lineWidth = 5;
-let startX, startY;
 
 // event listeners
 
@@ -19,17 +18,29 @@ toolbar.addEventListener('click', event => event.target.id === 'clear' ? ctx.cle
 
 toolbar.addEventListener('change', event => event.target.id === 'stroke' ? ctx.strokeStyle = event.target.value : lineWidth = event.target.value);
 
-canvas.addEventListener('mousedown', event => {
+// pointer events cover mouse, pen and touch
+canvas.addEventListener('pointerdown', event => {
     isPainting = true;
-    startX = event.clientX;
-    startX = event.clientY;
+    const x = event.clientX - canvasOffSetX;
+    const y = event.clientY - canvasOffSetY;
+
+    // a filled circle, so a single click leaves a dot
+    ctx.beginPath();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.arc(x, y, lineWidth / 2, 0, 2 * Math.PI);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
 });
 
-canvas.addEventListener('mouseup', event => {
+const stopPainting = () => {
     isPainting = false;
-    ctx.stroke();
-    ctx.beginPath();
-});
+};
+
+// listen on the window so releasing outside the canvas also ends the stroke
+window.addEventListener('pointerup', stopPainting);
+window.addEventListener('pointercancel', stopPainting);
 
 const draw = (e) => {
     if(!isPainting) {
@@ -39,10 +50,8 @@ const draw = (e) => {
     ctx.lineWidth = lineWidth;
     ctx.lineCap = 'round';
 
-    ctx.lineTo(e.clientX - canvasOffSetX, e.clientY);
+    ctx.lineTo(e.clientX - canvasOffSetX, e.clientY - canvasOffSetY);
     ctx.stroke();
 };
 
-canvas.addEventListener('mousemove', draw);
-
-
+canvas.addEventListener('pointermove', draw);
